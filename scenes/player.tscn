@@ -1,0 +1,59 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/player.gd" id="1_player"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_player"]
+radius = 0.5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_body"]
+albedo_color = Color(0.92, 0.24, 0.16, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_body"]
+material = SubResource("StandardMaterial3D_body")
+radius = 0.5
+height = 1.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_equator"]
+albedo_color = Color(0.96, 0.96, 0.98, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_equator"]
+material = SubResource("StandardMaterial3D_equator")
+top_radius = 0.505
+bottom_radius = 0.505
+height = 0.14
+radial_segments = 32
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_meridian"]
+albedo_color = Color(0.12, 0.16, 0.24, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_meridian"]
+material = SubResource("StandardMaterial3D_meridian")
+top_radius = 0.504
+bottom_radius = 0.504
+height = 0.14
+radial_segments = 32
+rings = 1
+
+[node name="Player" type="RigidBody3D"]
+mass = 1.0
+can_sleep = false
+linear_damp = 0.4
+angular_damp = 0.2
+script = ExtResource("1_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape3D_player")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("SphereMesh_body")
+
+[node name="EquatorialStripe" type="MeshInstance3D" parent="MeshInstance3D"]
+mesh = SubResource("CylinderMesh_equator")
+
+[node name="MeridianStripe" type="MeshInstance3D" parent="MeshInstance3D"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("CylinderMesh_meridian")
+
+[node name="GroundRay" type="RayCast3D" parent="."]
+target_position = Vector3(0, -0.62, 0)
