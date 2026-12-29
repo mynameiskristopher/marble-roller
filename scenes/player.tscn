@@ -35,7 +35,7 @@ height = 0.14
 radial_segments = 32
 rings = 1
 
-[node name="Player" type="RigidBody3D"]
+[node name="Player" type="RigidBody3D" groups=["player"]]
 mass = 1.0
 can_sleep = false
 linear_damp = 0.4
