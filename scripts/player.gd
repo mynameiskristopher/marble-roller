@@ -1,3 +1,4 @@
+class_name Player
 extends RigidBody3D
 
 @export var move_force: float = 22.0
@@ -8,10 +9,13 @@ extends RigidBody3D
 
 @onready var ground_ray: RayCast3D = $GroundRay
 
+var input_enabled: bool = true
 var _jump_cooldown: float = 0.0
 
 
 func _ready() -> void:
+	input_enabled = true
+	reset_velocity()
 	ground_ray.top_level = true
 	ground_ray.add_exception(self)
 	_sync_ground_ray()
@@ -26,8 +30,26 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_sync_ground_ray()
+	_apply_platform_carry()
+	if not input_enabled:
+		return
+
 	_apply_movement()
 	_handle_jump()
+
+
+func reset_velocity() -> void:
+	linear_velocity = Vector3.ZERO
+	angular_velocity = Vector3.ZERO
+
+
+func _apply_platform_carry() -> void:
+	if not ground_ray.is_colliding():
+		return
+	var collider: Object = ground_ray.get_collider()
+	if collider is MovingPlatform:
+		var platform: MovingPlatform = collider as MovingPlatform
+		apply_central_force(platform.current_acceleration * mass)
 
 
 func _sync_ground_ray() -> void:
@@ -86,5 +108,4 @@ func _handle_jump() -> void:
 
 func _respawn() -> void:
 	global_position = respawn_position
-	linear_velocity = Vector3.ZERO
-	angular_velocity = Vector3.ZERO
+	reset_velocity()
